@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Explicador — Sistema de Optimización de Rutas</title>
+<style>
+  :root{
+    --forest:#0F172A;   /* slate-900 - dominante */
+    --mid:#4F46E5;      /* indigo-600 */
+    --mint:#E0E7FF;     /* indigo-100 */
+    --bg:#F8FAFC;       /* slate-50 */
+    --coral:#22D3EE;    /* cyan-400 acento */
+    --text:#1E293B;     /* slate-800 */
+    --muted:#64748B;    /* slate-500 */
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    width:100%; height:100%;
+    font-family: Georgia, 'Times New Roman', serif;
+    overflow:hidden;
+    background:var(--forest);
+  }
+  #stage{
+    position:relative;
+    width:100vw; height:100vh;
+    max-width:1280px; max-height:720px;
+    margin:0 auto;
+    background:var(--bg);
+    overflow:hidden;
+  }
+
+  /* ===== Scene base ===== */
+  .scene{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none;
+    transition: opacity .6s ease;
+    padding:5%;
+    text-align:center;
+  }
+  .scene.active{ opacity:1; pointer-events:auto; }
+
+  .eyebrow{
+    font-family: 'Trebuchet MS', Arial, sans-serif;
+    font-size: clamp(11px,1.4vw,16px);
+    letter-spacing:.28em;
+    color:var(--coral);
+    font-weight:700;
+    margin-bottom:.6em;
+  }
+  h1, h2, h3{ font-family: Georgia, 'Times New Roman', serif; color:var(--forest); }
+  p, span, li{ font-family: 'Trebuchet MS', Arial, sans-serif; }
+
+  /* ===== progress bar ===== */
+  #progressWrap{
+    position:absolute; bottom:0; left:0; width:100%; height:6px;
+    background: rgba(0,0,0,.08); z-index:50;
+  }
+  #progressBar{
+    height:100%; width:0%; background:var(--coral);
+    transition: width .1s linear;
+  }
+
+  /* ===== Scene 1: Intro ===== */
+  #s1{ background:var(--forest); }
+  #s1 h1{
+    color:#fff; font-size: clamp(28px,5.2vw,64px); font-weight:700;
+    max-width:900px; line-height:1.15;
+    opacity:0; transform: translateY(24px);
+    animation: riseIn .9s ease .3s forwards;
+  }
+  #s1 .sub{
+    color:var(--mint); font-size: clamp(14px,2vw,22px); margin-top:1.2em;
+    font-style:italic;
+    opacity:0; animation: riseIn .9s ease .9s forwards;
+  }
+  #s1 .pin-orbit{
+    position:absolute; width:340px; height:340px; border-radius:50%;
+    border:2px dashed rgba(255,255,255,.12);
+    animation: spin 18s linear infinite;
+  }
+  #s1 .pin-orbit .dot{
+    position:absolute; width:18px; height:18px; border-radius:50%;
+    background:var(--coral); top:-9px; left:50%; transform:translateX(-50%);
+  }
+
+  @keyframes riseIn{ to{ opacity:1; transform:translateY(0); } }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+
+  /* ===== Scene 2: Problema ===== */
+  #s2 .content{ display:flex; flex-direction:column; align-items:center; max-width:760px; }
+  #s2 h2{ font-size: clamp(24px,3.6vw,40px); margin-bottom:.3em; }
+  #s2 .desc{ color:var(--muted); font-size: clamp(13px,1.8vw,18px); margin-bottom:1.6em; }
+  .sheet{
+    width:min(640px,90%); background:#fff; border-radius:10px;
+    box-shadow:0 12px 30px rgba(27,67,50,.15);
+    padding:18px 22px;
+  }
+  .sheet-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 0; border-bottom:1px solid #eef3f0;
+    font-size: clamp(11px,1.6vw,15px); color:var(--text);
+    opacity:0; transform:translateX(-16px);
+  }
+  .sheet-row:last-child{ border-bottom:none; }
+  .sheet-row .badge{
+    background:var(--mint); color:var(--mid); border-radius:20px;
+    padding:3px 12px; font-size:.85em; font-weight:700;
+  }
+  #s2.active .sheet-row{ animation: rowIn .5s ease forwards; }
+  #s2.active .sheet-row:nth-child(1){ animation-delay:.2s; }
+  #s2.active .sheet-row:nth-child(2){ animation-delay:.4s; }
+  #s2.active .sheet-row:nth-child(3){ animation-delay:.6s; }
+  #s2.active .sheet-row:nth-child(4){ animation-delay:.8s; }
+  #s2.active .sheet-row:nth-child(5){ animation-delay:1.0s; }
+  @keyframes rowIn{ to{ opacity:1; transform:translateX(0); } }
+
+  .messy{ position:relative; height:1.2em; }
+  .messy::after{
+    content:"⋯ y muchos más, organizados a mano cada semana";
+    position:absolute; left:0; top:0; color:var(--muted); font-style:italic; font-size:.85em;
+    opacity:0;
+  }
+  #s2.active .messy::after{ animation: fadeOnly 1s ease 1.6s forwards; }
+  @keyframes fadeOnly{ to{ opacity:1; } }
+
+  /* ===== Scene 3: Sincronización ===== */
+  #s3 h2{ font-size: clamp(24px,3.6vw,40px); margin-bottom:.2em; }
+  #s3 .desc{ color:var(--muted); font-size: clamp(13px,1.8vw,18px); margin-bottom:1.6em; max-width:700px; }
+  .sync-row{ display:flex; align-items:center; justify-content:center; gap:40px; }
+  .sync-box{
+    width:150px; height:110px; border-radius:12px; background:#fff;
+    box-shadow:0 10px 24px rgba(27,67,50,.12);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-size:13px; color:var(--text); font-family:'Trebuchet MS',Arial,sans-serif;
+    gap:8px;
+  }
+  .sync-box .ic{ font-size:28px; }
+  .sync-arrow{
+    width:90px; height:4px; background:var(--mid); position:relative; border-radius:4px;
+    overflow:hidden;
+  }
+  .sync-arrow::after{
+    content:""; position:absolute; top:-6px; right:-2px;
+    width:0; height:0; border-style:solid;
+    border-width:8px 0 8px 12px;
+    border-color:transparent transparent transparent var(--mid);
+  }
+  .sync-arrow .pulse{
+    position:absolute; top:0; left:-30px; width:30px; height:4px;
+    background:var(--coral);
+    animation: travel 1.4s ease-in-out infinite;
+  }
+  @keyframes travel{ 0%{left:-30px;} 100%{left:100%;} }
+  #s3 .pin-map{ margin-top:2.2em; display:flex; gap:14px; }
+  .mini-pin{
+    width:16px; height:16px; border-radius:50% 50% 50% 0; background:var(--coral);
+    transform: rotate(-45deg) scale(0); transform-origin:center;
+  }
+  #s3.active .mini-pin{ animation: drop .5s ease forwards; }
+  #s3.active .mini-pin:nth-child(1){ animation-delay:.4s; }
+  #s3.active .mini-pin:nth-child(2){ animation-delay:.7s; }
+  #s3.active .mini-pin:nth-child(3){ animation-delay:1.0s; }
+  #s3.active .mini-pin:nth-child(4){ animation-delay:1.3s; }
+  #s3.active .mini-pin:nth-child(5){ animation-delay:1.6s; }
+  @keyframes drop{ to{ transform: rotate(-45deg) scale(1); } }
+
+  /* ===== Scene 4: Mapa + rutas ===== */
+  #s4 h2{ font-size: clamp(22px,3.4vw,38px); margin-bottom:.2em; }
+  #s4 .desc{ color:var(--muted); font-size: clamp(12px,1.7vw,17px); margin-bottom:1em; max-width:700px; }
+  #s4 .map-wrap{
+    width:min(760px,92%); height:min(340px,46vh); background:#eaf3ee; border-radius:14px;
+    box-shadow:0 12px 30px rgba(27,67,50,.15);
+    position:relative; overflow:hidden;
+  }
+  #s4 svg{ width:100%; height:100%; }
+  .route-line{
+    fill:none; stroke-width:4; stroke-linecap:round;
+    stroke-dasharray: 1000; stroke-dashoffset:1000;
+  }
+  #s4.active .r1{ stroke:var(--mid); animation: draw 1.6s ease forwards .3s; }
+  #s4.active .r2{ stroke:var(--coral); animation: draw 1.6s ease forwards 1.2s; }
+  #s4.active .r3{ stroke:#818CF8; animation: draw 1.6s ease forwards 2.1s; }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+  .map-pin{ opacity:0; }
+  #s4.active .map-pin{ animation: popIn .4s ease forwards; }
+  #s4.active .p1{ animation-delay:.2s; } #s4.active .p2{ animation-delay:1.1s; }
+  #s4.active .p3{ animation-delay:1.5s; } #s4.active .p4{ animation-delay:2.0s; }
+  #s4.active .p5{ animation-delay:2.4s; } #s4.active .p6{ animation-delay:2.8s; }
+  @keyframes popIn{ from{opacity:0; transform:scale(.4);} to{opacity:1; transform:scale(1);} }
+
+  .summary-cards{ display:flex; gap:14px; margin-top:1em; flex-wrap:wrap; justify-content:center; }
+  .scard{
+    background:#fff; border-radius:10px; padding:10px 18px;
+    box-shadow:0 8px 20px rgba(27,67,50,.12);
+    font-family:'Trebuchet MS',Arial,sans-serif; font-size: clamp(11px,1.6vw,15px);
+    color:var(--forest); font-weight:700;
+    opacity:0; transform:translateY(14px);
+  }
+  #s4.active .scard{ animation: riseIn .5s ease forwards; }
+  #s4.active .scard:nth-child(1){ animation-delay:3.0s; }
+  #s4.active .scard:nth-child(2){ animation-delay:3.25s; }
+  #s4.active .scard:nth-child(3){ animation-delay:3.5s; }
+
+  /* ===== Scene 5: Vista repartidor ===== */
+  #s5{ background:var(--forest); }
+  #s5 h2{ color:#fff; font-size: clamp(22px,3.4vw,38px); margin-bottom:.2em; }
+  #s5 .desc{ color:var(--mint); font-size: clamp(12px,1.7vw,17px); margin-bottom:1.4em; max-width:640px; }
+  .phone{
+    width: 260px; height: 480px; background:#0f2a20; border-radius:32px;
+    padding:14px; box-shadow:0 20px 50px rgba(0,0,0,.4);
+  }
+  .phone-screen{
+    width:100%; height:100%; background:var(--bg); border-radius:20px;
+    overflow:hidden; display:flex; flex-direction:column;
+  }
+  .phone-header{
+    background:var(--mid); color:#fff; padding:10px 12px; font-size:12px;
+    font-family:'Trebuchet MS',Arial,sans-serif; font-weight:700; text-align:left;
+    display:flex; justify-content:space-between; align-items:center; gap:6px;
+  }
+  .phone-list{ padding:8px; display:flex; flex-direction:column; gap:8px; flex:1; overflow:hidden; }
+  .phone-item{
+    background:#fff; border-radius:8px; padding:8px 9px; text-align:left;
+    font-family:'Trebuchet MS',Arial,sans-serif; font-size:9.5px; color:var(--text);
+    box-shadow:0 3px 8px rgba(0,0,0,.06);
+    opacity:0; transform:translateX(20px);
+    display:flex; flex-direction:column; gap:4px;
+  }
+  .phone-item .row1{ display:flex; align-items:center; gap:6px; font-weight:700; color:var(--forest); }
+  .phone-item .num{
+    width:16px; height:16px; border-radius:50%; background:var(--mid); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:9px; flex-shrink:0;
+  }
+  .phone-item .cobro{ color:var(--coral); font-weight:700; }
+  .phone-item .contact{ color:var(--mid); filter: blur(3.5px); user-select:none; }
+  .phone-item .dir{ color:var(--muted); line-height:1.3; filter: blur(3.5px); user-select:none; }
+  .phone-item .btnrow{ display:flex; gap:4px; margin-top:2px; flex-wrap:wrap; }
+  .phone-item .btn{
+    border-radius:5px; padding:3px 6px; font-size:8px; font-weight:700; color:#fff;
+  }
+  .btn.gps{ background:#3B82C4; }
+  .btn.link{ background:#5C7080; }
+  .btn.ubicar{ background:var(--coral); }
+  .btn.gpsreal{ background:#8B6FD6; }
+  .btn.entregar{ background:#3FA85C; }
+  #s5.active .phone-item{ animation: rowIn .45s ease forwards; }
+  #s5.active .phone-item:nth-child(1){ animation-delay:.3s; }
+  #s5.active .phone-item:nth-child(2){ animation-delay:.6s; }
+  #s5.active .phone-item:nth-child(3){ animation-delay:.9s; }
+
+  /* ===== Scene 6: Cierre ===== */
+  #s6{ background:var(--forest); }
+  #s6 h2{ color:#fff; font-size: clamp(26px,4.4vw,52px); margin-bottom:.4em;
+    opacity:0; animation: riseIn .8s ease .2s forwards; }
+  #s6 .tag{ color:var(--mint); font-size: clamp(13px,2vw,20px); font-style:italic;
+    opacity:0; animation: riseIn .8s ease .7s forwards; }
+  #s6 .dots{ display:flex; gap:10px; margin-top:2em; }
+  #s6 .dots span{ width:10px; height:10px; border-radius:50%; background:var(--coral); opacity:.35; }
+  #s6 .dots span:nth-child(1){ opacity:1; }
+
+  /* Responsive font scale for small viewport heights */
+  @media (max-height: 500px){
+    .phone{ width:160px; height:300px; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- SCENE 1 -->
+  <section class="scene active" id="s1">
+    <div class="pin-orbit"><div class="dot"></div></div>
+    <div class="eyebrow">SISTEMA DE OPTIMIZACIÓN DE RUTAS</div>
+    <h1>¿Te imaginas armar las rutas<br>de entrega de la semana<br>en segundos?</h1>
+    <div class="sub">Así funciona esta herramienta.</div>
+  </section>
+
+  <!-- SCENE 2 -->
+  <section class="scene" id="s2">
+    <div class="content">
+      <div class="eyebrow">EL PROBLEMA</div>
+      <h2>Decenas de clientes,<br>cero orden</h2>
+      <p class="desc">Cada semana hay clientes por entregar en distintas zonas y días. Organizarlo a mano toma tiempo y es fácil que algo se pase.</p>
+      <div class="sheet">
+        <div class="sheet-row"><span>María G. — Col. Centro</span><span class="badge">$185.00</span></div>
+        <div class="sheet-row"><span>Juan P. — Cholula</span><span class="badge">$240.00</span></div>
+        <div class="sheet-row"><span>Ana R. — Angelópolis</span><span class="badge">$320.00</span></div>
+        <div class="sheet-row"><span>Luis M. — La Paz</span><span class="badge">$150.00</span></div>
+        <div class="sheet-row messy"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3 -->
+  <section class="scene" id="s3">
+    <div class="eyebrow">LA SOLUCIÓN</div>
+    <h2>Sincronización automática</h2>
+    <p class="desc">La app se conecta directo con la base de pedidos y ubica a cada cliente en el mapa según su dirección.</p>
+    <div class="sync-row">
+      <div class="sync-box"><div class="ic">📋</div>Hoja de pedidos</div>
+      <div class="sync-arrow"><div class="pulse"></div></div>
+      <div class="sync-box"><div class="ic">🗺️</div>Sistema de rutas</div>
+    </div>
+    <div class="pin-map">
+      <div class="mini-pin"></div>
+      <div class="mini-pin"></div>
+      <div class="mini-pin"></div>
+      <div class="mini-pin"></div>
+      <div class="mini-pin"></div>
+    </div>
+  </section>
+
+  <!-- SCENE 4 -->
+  <section class="scene" id="s4">
+    <div class="eyebrow">GENERACIÓN DE RUTAS</div>
+    <h2>Un clic, rutas listas</h2>
+    <p class="desc">Agrupa a los clientes en rutas equilibradas por zona, calcula el tiempo estimado y el monto total a cobrar.</p>
+    <div class="map-wrap">
+      <svg viewBox="0 0 760 340" preserveAspectRatio="none">
+        <path class="route-line r1" d="M60,260 C150,180 220,220 320,140"/>
+        <path class="route-line r2" d="M380,300 C440,220 520,260 620,150"/>
+        <path class="route-line r3" d="M120,80 C220,60 300,100 420,60"/>
+        <circle class="map-pin p1" cx="60" cy="260" r="9" fill="#2D6A4F"/>
+        <circle class="map-pin p2" cx="320" cy="140" r="9" fill="#2D6A4F"/>
+        <circle class="map-pin p3" cx="380" cy="300" r="9" fill="#FF6F59"/>
+        <circle class="map-pin p4" cx="620" cy="150" r="9" fill="#FF6F59"/>
+        <circle class="map-pin p5" cx="120" cy="80" r="9" fill="#818CF8"/>
+        <circle class="map-pin p6" cx="420" cy="60" r="9" fill="#818CF8"/>
+      </svg>
+    </div>
+    <div class="summary-cards">
+      <div class="scard">🚗 3 rutas</div>
+      <div class="scard">⏱️ 38 min prom.</div>
+      <div class="scard">💰 $7,540.50 total</div>
+    </div>
+  </section>
+
+  <!-- SCENE 5 -->
+  <section class="scene" id="s5">
+    <div class="eyebrow">VISTA DEL REPARTIDOR</div>
+    <h2>Su ruta, desde el celular</h2>
+    <p class="desc">Cada repartidor ve solo su ruta, el orden de entregas y el cobro de cada cliente — y marca cuando ya entregó.</p>
+    <div class="phone">
+      <div class="phone-screen">
+        <div class="phone-header"><span>🚗 Ruta 1 (15 clientes)</span><span>⏱️ 2h 16m | 💰 $5,599.44</span></div>
+        <div class="phone-list">
+          <div class="phone-item">
+            <div class="row1"><span class="num">1</span><span>Ruth Álvarez</span></div>
+            <div class="cobro">Cobro: $378.00</div>
+            <div class="contact">📞 2223746162 | WhatsApp</div>
+            <div class="dir">📍 15 C Sur 7927 esq 81 pte, San José Mayorazgo</div>
+            <div class="btnrow">
+              <span class="btn gps">GPS</span>
+              <span class="btn link">Abrir Link</span>
+              <span class="btn ubicar">Ubicar</span>
+              <span class="btn gpsreal">GPS Real</span>
+              <span class="btn entregar">✓ Entregar</span>
+            </div>
+          </div>
+          <div class="phone-item">
+            <div class="row1"><span class="num">2</span><span>Phernando Quevedo</span></div>
+            <div class="cobro">Cobro: $255.44</div>
+            <div class="contact">📞 7771912633 | WhatsApp</div>
+            <div class="dir">📍 6C sur 2912, ladrillera de Benítez</div>
+            <div class="btnrow">
+              <span class="btn gps">GPS</span>
+              <span class="btn link">Abrir Link</span>
+              <span class="btn ubicar">Ubicar</span>
+              <span class="btn gpsreal">GPS Real</span>
+              <span class="btn entregar">✓ Entregar</span>
+            </div>
+          </div>
+          <div class="phone-item">
+            <div class="row1"><span class="num">3</span><span>María Aportela</span></div>
+            <div class="cobro">Cobro: $275.00</div>
+            <div class="contact">📞 2221022799 | WhatsApp</div>
+            <div class="dir">📍 Privada 43 A oriente 2009, col. Villa Carmel</div>
+            <div class="btnrow">
+              <span class="btn gps">GPS</span>
+              <span class="btn link">Abrir Link</span>
+              <span class="btn ubicar">Ubicar</span>
+              <span class="btn gpsreal">GPS Real</span>
+              <span class="btn entregar">✓ Entregar</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 6 -->
+  <section class="scene" id="s6">
+    <h2>Rutas claras.<br>Tiempos reales.<br>Todo desde el celular.</h2>
+    <div class="tag">Sistema de Optimización de Rutas de Entrega</div>
+    <div class="dots"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </section>
+
+  <div id="progressWrap"><div id="progressBar"></div></div>
+</div>
+
+<script>
+  // Duración de cada escena en segundos (suma = 90s)
+  const durations = [8, 12, 12, 18, 16, 10];
+  const scenes = document.querySelectorAll('.scene');
+  const totalDuration = durations.reduce((a,b)=>a+b,0) * 1000;
+  let startTime = null;
+
+  function showScene(idx){
+    scenes.forEach((s,i)=> s.classList.toggle('active', i===idx));
+  }
+
+  function getSceneAtTime(elapsedMs){
+    let acc = 0;
+    for(let i=0;i<durations.length;i++){
+      acc += durations[i]*1000;
+      if(elapsedMs < acc) return i;
+    }
+    return durations.length - 1;
+  }
+
+  let lastSceneIdx = 0;
+
+  function tick(now){
+    if(startTime === null) startTime = now;
+    let elapsed = now - startTime;
+
+    if(elapsed >= totalDuration){
+      // restart loop
+      startTime = now;
+      elapsed = 0;
+      lastSceneIdx = -1; // force re-trigger of scene 0 animations
+    }
+
+    const idx = getSceneAtTime(elapsed);
+    if(idx !== lastSceneIdx){
+      // re-trigger CSS animations by removing/adding active class
+      scenes.forEach((s,i)=>{
+        if(i===idx){
+          s.classList.remove('active');
+          // force reflow to restart animations
+          void s.offsetWidth;
+          s.classList.add('active');
+        } else {
+          s.classList.remove('active');
+        }
+      });
+      lastSceneIdx = idx;
+    }
+
+    document.getElementById('progressBar').style.width = (elapsed/totalDuration*100) + '%';
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>

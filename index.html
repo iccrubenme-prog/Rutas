@@ -3,457 +3,707 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Explicador — Sistema de Optimización de Rutas</title>
+<title>ICC. RME — Analista de Datos & Soluciones de Negocio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --forest:#0F172A;   /* slate-900 - dominante */
-    --mid:#4F46E5;      /* indigo-600 */
-    --mint:#E0E7FF;     /* indigo-100 */
-    --bg:#F8FAFC;       /* slate-50 */
-    --coral:#22D3EE;    /* cyan-400 acento */
-    --text:#1E293B;     /* slate-800 */
-    --muted:#64748B;    /* slate-500 */
-  }
-  *{box-sizing:border-box; margin:0; padding:0;}
-  html,body{
-    width:100%; height:100%;
-    font-family: Georgia, 'Times New Roman', serif;
-    overflow:hidden;
-    background:var(--forest);
-  }
-  #stage{
-    position:relative;
-    width:100vw; height:100vh;
-    max-width:1280px; max-height:720px;
-    margin:0 auto;
-    background:var(--bg);
-    overflow:hidden;
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --midnight: #0F1B2D;
+    --graphite: #1E2E42;
+    --slate: #2C3E55;
+    --offwhite: #F0F4F8;
+    --muted: #8FA3B8;
+    --cyan: #00C4CC;
+    --gold: #E8B84B;
+    --text-dark: #CBD5E1;
   }
 
-  /* ===== Scene base ===== */
-  .scene{
-    position:absolute; inset:0;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    opacity:0; pointer-events:none;
-    transition: opacity .6s ease;
-    padding:5%;
-    text-align:center;
-  }
-  .scene.active{ opacity:1; pointer-events:auto; }
+  html { scroll-behavior: smooth; }
 
-  .eyebrow{
-    font-family: 'Trebuchet MS', Arial, sans-serif;
-    font-size: clamp(11px,1.4vw,16px);
-    letter-spacing:.28em;
-    color:var(--coral);
-    font-weight:700;
-    margin-bottom:.6em;
-  }
-  h1, h2, h3{ font-family: Georgia, 'Times New Roman', serif; color:var(--forest); }
-  p, span, li{ font-family: 'Trebuchet MS', Arial, sans-serif; }
-
-  /* ===== progress bar ===== */
-  #progressWrap{
-    position:absolute; bottom:0; left:0; width:100%; height:6px;
-    background: rgba(0,0,0,.08); z-index:50;
-  }
-  #progressBar{
-    height:100%; width:0%; background:var(--coral);
-    transition: width .1s linear;
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--midnight);
+    color: var(--offwhite);
+    line-height: 1.6;
+    overflow-x: hidden;
   }
 
-  /* ===== Scene 1: Intro ===== */
-  #s1{ background:var(--forest); }
-  #s1 h1{
-    color:#fff; font-size: clamp(28px,5.2vw,64px); font-weight:700;
-    max-width:900px; line-height:1.15;
-    opacity:0; transform: translateY(24px);
-    animation: riseIn .9s ease .3s forwards;
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.2rem 6%;
+    background: rgba(15,27,45,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0,196,204,0.12);
   }
-  #s1 .sub{
-    color:var(--mint); font-size: clamp(14px,2vw,22px); margin-top:1.2em;
-    font-style:italic;
-    opacity:0; animation: riseIn .9s ease .9s forwards;
+  .nav-logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700; font-size: 1.1rem;
+    color: var(--offwhite);
+    letter-spacing: -0.02em;
   }
-  #s1 .pin-orbit{
-    position:absolute; width:340px; height:340px; border-radius:50%;
-    border:2px dashed rgba(255,255,255,.12);
-    animation: spin 18s linear infinite;
+  .nav-logo span { color: var(--cyan); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: 0.85rem; font-weight: 500; letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: color 0.2s;
   }
-  #s1 .pin-orbit .dot{
-    position:absolute; width:18px; height:18px; border-radius:50%;
-    background:var(--coral); top:-9px; left:50%; transform:translateX(-50%);
+  .nav-links a:hover { color: var(--cyan); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 8rem 6% 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 60% 40%, rgba(0,196,204,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem; color: var(--cyan);
+    letter-spacing: 0.1em; margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 0.8rem;
+  }
+  .hero-eyebrow::before {
+    content: ''; display: block;
+    width: 2rem; height: 1px;
+    background: var(--cyan);
+  }
+  .hero h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 700; line-height: 1.08;
+    letter-spacing: -0.03em;
+    max-width: 780px;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 .accent { color: var(--cyan); }
+  .hero-sub {
+    font-size: 1.1rem; color: var(--text-dark);
+    max-width: 520px; line-height: 1.75;
+    margin-bottom: 3rem;
   }
 
-  @keyframes riseIn{ to{ opacity:1; transform:translateY(0); } }
-  @keyframes spin{ to{ transform: rotate(360deg); } }
+  /* SQL TERMINAL — signature element */
+  .terminal {
+    background: rgba(14,22,34,0.9);
+    border: 1px solid rgba(0,196,204,0.2);
+    border-radius: 10px;
+    padding: 1.5rem 2rem;
+    max-width: 640px;
+    margin-bottom: 3rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    position: relative;
+  }
+  .terminal-bar {
+    display: flex; gap: 6px; margin-bottom: 1.2rem;
+  }
+  .terminal-bar span {
+    width: 12px; height: 12px; border-radius: 50%;
+  }
+  .t-red { background: #FF5F56; }
+  .t-yellow { background: #FFBD2E; }
+  .t-green { background: #27C93F; }
+  .terminal-line { line-height: 1.9; }
+  .kw { color: #5CCDFF; }
+  .fn { color: var(--gold); }
+  .str { color: #A5D6A7; }
+  .cmt { color: #4A6070; }
+  .cursor {
+    display: inline-block;
+    width: 8px; height: 14px;
+    background: var(--cyan);
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
 
-  /* ===== Scene 2: Problema ===== */
-  #s2 .content{ display:flex; flex-direction:column; align-items:center; max-width:760px; }
-  #s2 h2{ font-size: clamp(24px,3.6vw,40px); margin-bottom:.3em; }
-  #s2 .desc{ color:var(--muted); font-size: clamp(13px,1.8vw,18px); margin-bottom:1.6em; }
-  .sheet{
-    width:min(640px,90%); background:#fff; border-radius:10px;
-    box-shadow:0 12px 30px rgba(27,67,50,.15);
-    padding:18px 22px;
+  .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600; font-size: 0.9rem;
+    padding: 0.85rem 2rem; border-radius: 6px;
+    text-decoration: none; cursor: pointer;
+    transition: all 0.2s; letter-spacing: 0.01em;
+    border: none;
   }
-  .sheet-row{
-    display:flex; justify-content:space-between; align-items:center;
-    padding:10px 0; border-bottom:1px solid #eef3f0;
-    font-size: clamp(11px,1.6vw,15px); color:var(--text);
-    opacity:0; transform:translateX(-16px);
+  .btn-primary {
+    background: var(--cyan); color: var(--midnight);
   }
-  .sheet-row:last-child{ border-bottom:none; }
-  .sheet-row .badge{
-    background:var(--mint); color:var(--mid); border-radius:20px;
-    padding:3px 12px; font-size:.85em; font-weight:700;
+  .btn-primary:hover { background: #00d4dd; transform: translateY(-2px); }
+  .btn-ghost {
+    background: transparent; color: var(--offwhite);
+    border: 1.5px solid rgba(240,244,248,0.25);
   }
-  #s2.active .sheet-row{ animation: rowIn .5s ease forwards; }
-  #s2.active .sheet-row:nth-child(1){ animation-delay:.2s; }
-  #s2.active .sheet-row:nth-child(2){ animation-delay:.4s; }
-  #s2.active .sheet-row:nth-child(3){ animation-delay:.6s; }
-  #s2.active .sheet-row:nth-child(4){ animation-delay:.8s; }
-  #s2.active .sheet-row:nth-child(5){ animation-delay:1.0s; }
-  @keyframes rowIn{ to{ opacity:1; transform:translateX(0); } }
+  .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); transform: translateY(-2px); }
 
-  .messy{ position:relative; height:1.2em; }
-  .messy::after{
-    content:"⋯ y muchos más, organizados a mano cada semana";
-    position:absolute; left:0; top:0; color:var(--muted); font-style:italic; font-size:.85em;
-    opacity:0;
+  /* SECTIONS */
+  section { padding: 6rem 6%; }
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; color: var(--cyan);
+    letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.8rem;
   }
-  #s2.active .messy::after{ animation: fadeOnly 1s ease 1.6s forwards; }
-  @keyframes fadeOnly{ to{ opacity:1; } }
+  .section-label::after {
+    content: ''; flex: 1; max-width: 60px; height: 1px;
+    background: var(--cyan);
+  }
+  .section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    font-weight: 700; letter-spacing: -0.025em;
+    margin-bottom: 3.5rem;
+    line-height: 1.15;
+  }
 
-  /* ===== Scene 3: Sincronización ===== */
-  #s3 h2{ font-size: clamp(24px,3.6vw,40px); margin-bottom:.2em; }
-  #s3 .desc{ color:var(--muted); font-size: clamp(13px,1.8vw,18px); margin-bottom:1.6em; max-width:700px; }
-  .sync-row{ display:flex; align-items:center; justify-content:center; gap:40px; }
-  .sync-box{
-    width:150px; height:110px; border-radius:12px; background:#fff;
-    box-shadow:0 10px 24px rgba(27,67,50,.12);
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    font-size:13px; color:var(--text); font-family:'Trebuchet MS',Arial,sans-serif;
-    gap:8px;
+  /* ABOUT */
+  #sobre-mi { background: var(--graphite); }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: start; max-width: 1100px;
   }
-  .sync-box .ic{ font-size:28px; }
-  .sync-arrow{
-    width:90px; height:4px; background:var(--mid); position:relative; border-radius:4px;
-    overflow:hidden;
+  .about-text p {
+    color: var(--text-dark); line-height: 1.8;
+    margin-bottom: 1.2rem; font-size: 1rem;
   }
-  .sync-arrow::after{
-    content:""; position:absolute; top:-6px; right:-2px;
-    width:0; height:0; border-style:solid;
-    border-width:8px 0 8px 12px;
-    border-color:transparent transparent transparent var(--mid);
+  .skills-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
   }
-  .sync-arrow .pulse{
-    position:absolute; top:0; left:-30px; width:30px; height:4px;
-    background:var(--coral);
-    animation: travel 1.4s ease-in-out infinite;
+  .skill-tag {
+    background: rgba(0,196,204,0.08);
+    border: 1px solid rgba(0,196,204,0.18);
+    border-radius: 6px;
+    padding: 0.6rem 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem; color: var(--cyan);
   }
-  @keyframes travel{ 0%{left:-30px;} 100%{left:100%;} }
-  #s3 .pin-map{ margin-top:2.2em; display:flex; gap:14px; }
-  .mini-pin{
-    width:16px; height:16px; border-radius:50% 50% 50% 0; background:var(--coral);
-    transform: rotate(-45deg) scale(0); transform-origin:center;
+  .skills-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600; font-size: 0.9rem;
+    color: var(--gold); margin-bottom: 1rem;
+    letter-spacing: 0.02em;
   }
-  #s3.active .mini-pin{ animation: drop .5s ease forwards; }
-  #s3.active .mini-pin:nth-child(1){ animation-delay:.4s; }
-  #s3.active .mini-pin:nth-child(2){ animation-delay:.7s; }
-  #s3.active .mini-pin:nth-child(3){ animation-delay:1.0s; }
-  #s3.active .mini-pin:nth-child(4){ animation-delay:1.3s; }
-  #s3.active .mini-pin:nth-child(5){ animation-delay:1.6s; }
-  @keyframes drop{ to{ transform: rotate(-45deg) scale(1); } }
 
-  /* ===== Scene 4: Mapa + rutas ===== */
-  #s4 h2{ font-size: clamp(22px,3.4vw,38px); margin-bottom:.2em; }
-  #s4 .desc{ color:var(--muted); font-size: clamp(12px,1.7vw,17px); margin-bottom:1em; max-width:700px; }
-  #s4 .map-wrap{
-    width:min(760px,92%); height:min(340px,46vh); background:#eaf3ee; border-radius:14px;
-    box-shadow:0 12px 30px rgba(27,67,50,.15);
-    position:relative; overflow:hidden;
+  /* FORMACIÓN */
+  #formacion { background: var(--midnight); }
+  .timeline { position: relative; max-width: 800px; }
+  .timeline::before {
+    content: ''; position: absolute;
+    left: 18px; top: 0; bottom: 0;
+    width: 1px; background: rgba(0,196,204,0.2);
   }
-  #s4 svg{ width:100%; height:100%; }
-  .route-line{
-    fill:none; stroke-width:4; stroke-linecap:round;
-    stroke-dasharray: 1000; stroke-dashoffset:1000;
+  .timeline-item {
+    display: flex; gap: 2rem;
+    margin-bottom: 2.5rem; position: relative;
   }
-  #s4.active .r1{ stroke:var(--mid); animation: draw 1.6s ease forwards .3s; }
-  #s4.active .r2{ stroke:var(--coral); animation: draw 1.6s ease forwards 1.2s; }
-  #s4.active .r3{ stroke:#818CF8; animation: draw 1.6s ease forwards 2.1s; }
-  @keyframes draw{ to{ stroke-dashoffset:0; } }
-  .map-pin{ opacity:0; }
-  #s4.active .map-pin{ animation: popIn .4s ease forwards; }
-  #s4.active .p1{ animation-delay:.2s; } #s4.active .p2{ animation-delay:1.1s; }
-  #s4.active .p3{ animation-delay:1.5s; } #s4.active .p4{ animation-delay:2.0s; }
-  #s4.active .p5{ animation-delay:2.4s; } #s4.active .p6{ animation-delay:2.8s; }
-  @keyframes popIn{ from{opacity:0; transform:scale(.4);} to{opacity:1; transform:scale(1);} }
+  .timeline-dot {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--graphite);
+    border: 2px solid var(--cyan);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 0.2rem;
+    position: relative; z-index: 1;
+    font-size: 1rem;
+  }
+  .timeline-content {
+    background: var(--graphite);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px; padding: 1.4rem 1.6rem;
+    flex: 1;
+    transition: border-color 0.2s;
+  }
+  .timeline-content:hover { border-color: rgba(0,196,204,0.3); }
+  .timeline-badge {
+    display: inline-block;
+    background: rgba(232,184,75,0.15);
+    border: 1px solid rgba(232,184,75,0.3);
+    color: var(--gold);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; padding: 0.25rem 0.7rem;
+    border-radius: 20px; margin-bottom: 0.6rem;
+  }
+  .timeline-content h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600; font-size: 1.05rem;
+    margin-bottom: 0.3rem; color: var(--offwhite);
+  }
+  .timeline-content p {
+    color: var(--muted); font-size: 0.88rem; line-height: 1.6;
+  }
 
-  .summary-cards{ display:flex; gap:14px; margin-top:1em; flex-wrap:wrap; justify-content:center; }
-  .scard{
-    background:#fff; border-radius:10px; padding:10px 18px;
-    box-shadow:0 8px 20px rgba(27,67,50,.12);
-    font-family:'Trebuchet MS',Arial,sans-serif; font-size: clamp(11px,1.6vw,15px);
-    color:var(--forest); font-weight:700;
-    opacity:0; transform:translateY(14px);
+  /* PROYECTO */
+  #proyecto { background: var(--graphite); }
+  .project-card {
+    background: var(--midnight);
+    border: 1px solid rgba(0,196,204,0.18);
+    border-radius: 14px; overflow: hidden;
+    max-width: 1000px;
+    display: grid; grid-template-columns: 1.1fr 1fr;
   }
-  #s4.active .scard{ animation: riseIn .5s ease forwards; }
-  #s4.active .scard:nth-child(1){ animation-delay:3.0s; }
-  #s4.active .scard:nth-child(2){ animation-delay:3.25s; }
-  #s4.active .scard:nth-child(3){ animation-delay:3.5s; }
+  .project-body { padding: 3rem; }
+  .project-tag {
+    display: inline-block;
+    background: rgba(0,196,204,0.12);
+    color: var(--cyan);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem; padding: 0.3rem 0.8rem;
+    border-radius: 20px; margin-bottom: 1.2rem;
+    border: 1px solid rgba(0,196,204,0.25);
+  }
+  .project-body h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.6rem; font-weight: 700;
+    letter-spacing: -0.02em; margin-bottom: 1rem;
+    color: var(--offwhite);
+  }
+  .project-body p {
+    color: var(--text-dark); line-height: 1.75;
+    font-size: 0.95rem; margin-bottom: 1.5rem;
+  }
+  .feature-list { list-style: none; margin-bottom: 2rem; }
+  .feature-list li {
+    color: var(--text-dark); font-size: 0.88rem;
+    padding: 0.4rem 0;
+    display: flex; align-items: flex-start; gap: 0.7rem;
+    line-height: 1.5;
+  }
+  .feature-list li::before {
+    content: '▸'; color: var(--cyan);
+    font-size: 0.75rem; margin-top: 0.22rem;
+    flex-shrink: 0;
+  }
+  .project-visual {
+    background: linear-gradient(135deg, rgba(0,196,204,0.06) 0%, rgba(232,184,75,0.06) 100%);
+    border-left: 1px solid rgba(0,196,204,0.12);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 2.5rem; gap: 1.5rem;
+  }
+  .kpi-card {
+    background: var(--graphite);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px; padding: 1.2rem 1.5rem;
+    width: 100%; text-align: center;
+    transition: border-color 0.2s;
+  }
+  .kpi-card:hover { border-color: rgba(0,196,204,0.3); }
+  .kpi-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2rem; font-weight: 700;
+    color: var(--cyan); line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+  .kpi-label {
+    font-size: 0.78rem; color: var(--muted);
+    letter-spacing: 0.03em;
+  }
+  .status-row {
+    display: flex; gap: 0.6rem; align-items: center;
+    background: var(--graphite);
+    border: 1px solid rgba(39,201,63,0.2);
+    border-radius: 8px; padding: 0.8rem 1.2rem;
+    width: 100%;
+  }
+  .dot-green {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #27C93F;
+    box-shadow: 0 0 8px rgba(39,201,63,0.6);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; } 50% { opacity: 0.5; }
+  }
+  .status-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; color: #A5D6A7;
+  }
 
-  /* ===== Scene 5: Vista repartidor ===== */
-  #s5{ background:var(--forest); }
-  #s5 h2{ color:#fff; font-size: clamp(22px,3.4vw,38px); margin-bottom:.2em; }
-  #s5 .desc{ color:var(--mint); font-size: clamp(12px,1.7vw,17px); margin-bottom:1.4em; max-width:640px; }
-  .phone{
-    width: 260px; height: 480px; background:#0f2a20; border-radius:32px;
-    padding:14px; box-shadow:0 20px 50px rgba(0,0,0,.4);
+  /* SERVICIOS */
+  #servicios { background: var(--midnight); }
+  .services-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem; max-width: 1100px;
   }
-  .phone-screen{
-    width:100%; height:100%; background:var(--bg); border-radius:20px;
-    overflow:hidden; display:flex; flex-direction:column;
+  .service-card {
+    background: var(--graphite);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px; padding: 2rem;
+    transition: all 0.25s;
+    position: relative; overflow: hidden;
   }
-  .phone-header{
-    background:var(--mid); color:#fff; padding:10px 12px; font-size:12px;
-    font-family:'Trebuchet MS',Arial,sans-serif; font-weight:700; text-align:left;
-    display:flex; justify-content:space-between; align-items:center; gap:6px;
+  .service-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--cyan), transparent);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s;
   }
-  .phone-list{ padding:8px; display:flex; flex-direction:column; gap:8px; flex:1; overflow:hidden; }
-  .phone-item{
-    background:#fff; border-radius:8px; padding:8px 9px; text-align:left;
-    font-family:'Trebuchet MS',Arial,sans-serif; font-size:9.5px; color:var(--text);
-    box-shadow:0 3px 8px rgba(0,0,0,.06);
-    opacity:0; transform:translateX(20px);
-    display:flex; flex-direction:column; gap:4px;
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-card:hover { border-color: rgba(0,196,204,0.2); transform: translateY(-4px); }
+  .service-icon {
+    font-size: 1.8rem; margin-bottom: 1.2rem;
+    display: block;
   }
-  .phone-item .row1{ display:flex; align-items:center; gap:6px; font-weight:700; color:var(--forest); }
-  .phone-item .num{
-    width:16px; height:16px; border-radius:50%; background:var(--mid); color:#fff;
-    display:flex; align-items:center; justify-content:center; font-size:9px; flex-shrink:0;
+  .service-card h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600; font-size: 1rem;
+    margin-bottom: 0.75rem; color: var(--offwhite);
   }
-  .phone-item .cobro{ color:var(--coral); font-weight:700; }
-  .phone-item .contact{ color:var(--mid); filter: blur(3.5px); user-select:none; }
-  .phone-item .dir{ color:var(--muted); line-height:1.3; filter: blur(3.5px); user-select:none; }
-  .phone-item .btnrow{ display:flex; gap:4px; margin-top:2px; flex-wrap:wrap; }
-  .phone-item .btn{
-    border-radius:5px; padding:3px 6px; font-size:8px; font-weight:700; color:#fff;
+  .service-card p {
+    color: var(--muted); font-size: 0.88rem; line-height: 1.65;
   }
-  .btn.gps{ background:#3B82C4; }
-  .btn.link{ background:#5C7080; }
-  .btn.ubicar{ background:var(--coral); }
-  .btn.gpsreal{ background:#8B6FD6; }
-  .btn.entregar{ background:#3FA85C; }
-  #s5.active .phone-item{ animation: rowIn .45s ease forwards; }
-  #s5.active .phone-item:nth-child(1){ animation-delay:.3s; }
-  #s5.active .phone-item:nth-child(2){ animation-delay:.6s; }
-  #s5.active .phone-item:nth-child(3){ animation-delay:.9s; }
 
-  /* ===== Scene 6: Cierre ===== */
-  #s6{ background:var(--forest); }
-  #s6 h2{ color:#fff; font-size: clamp(26px,4.4vw,52px); margin-bottom:.4em;
-    opacity:0; animation: riseIn .8s ease .2s forwards; }
-  #s6 .tag{ color:var(--mint); font-size: clamp(13px,2vw,20px); font-style:italic;
-    opacity:0; animation: riseIn .8s ease .7s forwards; }
-  #s6 .dots{ display:flex; gap:10px; margin-top:2em; }
-  #s6 .dots span{ width:10px; height:10px; border-radius:50%; background:var(--coral); opacity:.35; }
-  #s6 .dots span:nth-child(1){ opacity:1; }
+  /* CONTACTO */
+  #contacto {
+    background: var(--graphite);
+    text-align: center;
+  }
+  .contact-inner { max-width: 560px; margin: 0 auto; }
+  .contact-inner p {
+    color: var(--text-dark); line-height: 1.75;
+    margin-bottom: 2.5rem; font-size: 1rem;
+  }
+  .contact-email {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem; color: var(--cyan);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(0,196,204,0.3);
+    padding-bottom: 2px;
+    transition: border-color 0.2s;
+  }
+  .contact-email:hover { border-color: var(--cyan); }
 
-  /* Responsive font scale for small viewport heights */
-  @media (max-height: 500px){
-    .phone{ width:160px; height:300px; }
+  /* FOOTER */
+  footer {
+    background: var(--midnight);
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding: 2rem 6%;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.8rem; color: var(--muted);
+  }
+  footer span { font-family: 'JetBrains Mono', monospace; }
+
+  /* REVEAL */
+  .reveal { opacity: 0; transform: translateY(24px); transition: all 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 5%; }
+    .nav-links { display: none; }
+    .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .project-card { grid-template-columns: 1fr; }
+    .project-visual { border-left: none; border-top: 1px solid rgba(0,196,204,0.12); padding: 2rem; flex-direction: row; flex-wrap: wrap; }
+    .kpi-card { flex: 1; min-width: 140px; }
+    .services-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 2.4rem; }
+    footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { transition: none; }
+    .cursor { animation: none; }
+    .dot-green { animation: none; }
   }
 </style>
 </head>
 <body>
-<div id="stage">
 
-  <!-- SCENE 1 -->
-  <section class="scene active" id="s1">
-    <div class="pin-orbit"><div class="dot"></div></div>
-    <div class="eyebrow">SISTEMA DE OPTIMIZACIÓN DE RUTAS</div>
-    <h1>¿Te imaginas armar las rutas<br>de entrega de la semana<br>en segundos?</h1>
-    <div class="sub">Así funciona esta herramienta.</div>
-  </section>
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">ICC Rubén Muñoz Encinas<span>.</span></div>
+  <ul class="nav-links">
+    <li><a href="#sobre-mi">Sobre mí</a></li>
+    <li><a href="#formacion">Formación</a></li>
+    <li><a href="#proyecto">Proyecto</a></li>
+    <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+</nav>
 
-  <!-- SCENE 2 -->
-  <section class="scene" id="s2">
-    <div class="content">
-      <div class="eyebrow">EL PROBLEMA</div>
-      <h2>Decenas de clientes,<br>cero orden</h2>
-      <p class="desc">Cada semana hay clientes por entregar en distintas zonas y días. Organizarlo a mano toma tiempo y es fácil que algo se pase.</p>
-      <div class="sheet">
-        <div class="sheet-row"><span>María G. — Col. Centro</span><span class="badge">$185.00</span></div>
-        <div class="sheet-row"><span>Juan P. — Cholula</span><span class="badge">$240.00</span></div>
-        <div class="sheet-row"><span>Ana R. — Angelópolis</span><span class="badge">$320.00</span></div>
-        <div class="sheet-row"><span>Luis M. — La Paz</span><span class="badge">$150.00</span></div>
-        <div class="sheet-row messy"></div>
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">Data Analytics · Business Intelligence · Soluciones para PYMES</div>
+  <h1>Transformo datos<br>en <span class="accent">decisiones</span><br>de negocio.</h1>
+  <p class="hero-sub">
+    Ingeniero en Ciencias de la Computación con especialidad en Gestión Integral de Negocios. Construyo modelos analíticos y dashboards ejecutivos en empresa multinacional y proyectos freelance.
+  </p>
+
+  <!-- TERMINAL SIGNATURE ELEMENT -->
+  <div class="terminal">
+    <div class="terminal-bar">
+      <span class="t-red"></span>
+      <span class="t-yellow"></span>
+      <span class="t-green"></span>
+    </div>
+    <div class="terminal-line">
+      <span class="cmt">-- Sistema de Control de Entregas</span>
+    </div>
+    <div class="terminal-line">
+      <span class="kw">SELECT</span>
+      <span class="fn"> SUM</span>(valor_entrega) <span class="kw">AS</span> total,
+    </div>
+    <div class="terminal-line">
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; cliente, estado, fecha_compromiso
+    </div>
+    <div class="terminal-line">
+      <span class="kw">FROM</span> entregas
+    </div>
+    <div class="terminal-line">
+      <span class="kw">WHERE</span> estado <span class="kw">IN</span> (<span class="str">'pendiente'</span>, <span class="str">'en_ruta'</span>)
+    </div>
+    <div class="terminal-line">
+      <span class="kw">GROUP BY</span> cliente, estado, fecha_compromiso
+    </div>
+    <div class="terminal-line">
+      <span class="kw">ORDER BY</span> fecha_compromiso <span class="kw">ASC</span>; <span class="cursor"></span>
+    </div>
+  </div>
+
+  <div class="hero-cta">
+    <a href="#proyecto" class="btn btn-primary">Ver proyecto destacado</a>
+    <a href="#contacto" class="btn btn-ghost">Trabajemos juntos</a>
+  </div>
+</section>
+
+<!-- SOBRE MÍ -->
+<section id="sobre-mi">
+  <div class="section-label">Perfil</div>
+  <h2 class="section-title">Sobre mí</h2>
+  <div class="about-grid reveal">
+    <div class="about-text">
+      <p>
+        Soy Ingeniero en Ciencias de la Computación con especialidad en Gestión Integral de Negocios. Actualmente trabajo en una empresa multinacional donde diseño y mantengo modelos de datos, dashboards ejecutivos y reportes estratégicos que soportan decisiones a nivel directivo.
+      </p>
+      <p>
+        Paralelamente, desarrollo proyectos freelance para PYMES, ayudándoles a adoptar soluciones de inteligencia de negocios accesibles y de alto impacto: desde la integración de datos hasta la visualización ejecutiva, desarrollo de aplicaciones y automatización de reportes.
+      </p>
+      <p>
+        Mi enfoque combina la visión técnica con el entendimiento del negocio — no solo construyo dashboards, construyo herramientas que generan valor real.
+      </p>
+    </div>
+    <div>
+      <div class="skills-title">Stack & Herramientas</div>
+      <div class="skills-grid">
+        <div class="skill-tag">Power BI</div>
+        <div class="skill-tag">DAX</div>
+        <div class="skill-tag">SQL Server</div>
+        <div class="skill-tag">Excel Avanzado</div>
+        <div class="skill-tag">P&amp;L Analysis</div>
+        <div class="skill-tag">Data Modeling</div>
+        <div class="skill-tag">ETL / Power Query</div>
+        <div class="skill-tag">KPI Dashboards</div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- SCENE 3 -->
-  <section class="scene" id="s3">
-    <div class="eyebrow">LA SOLUCIÓN</div>
-    <h2>Sincronización automática</h2>
-    <p class="desc">La app se conecta directo con la base de pedidos y ubica a cada cliente en el mapa según su dirección.</p>
-    <div class="sync-row">
-      <div class="sync-box"><div class="ic">📋</div>Hoja de pedidos</div>
-      <div class="sync-arrow"><div class="pulse"></div></div>
-      <div class="sync-box"><div class="ic">🗺️</div>Sistema de rutas</div>
-    </div>
-    <div class="pin-map">
-      <div class="mini-pin"></div>
-      <div class="mini-pin"></div>
-      <div class="mini-pin"></div>
-      <div class="mini-pin"></div>
-      <div class="mini-pin"></div>
-    </div>
-  </section>
+<!-- FORMACIÓN -->
+<section id="formacion">
+  <div class="section-label">Educación</div>
+  <h2 class="section-title">Formación académica</h2>
+  <div class="timeline reveal">
 
-  <!-- SCENE 4 -->
-  <section class="scene" id="s4">
-    <div class="eyebrow">GENERACIÓN DE RUTAS</div>
-    <h2>Un clic, rutas listas</h2>
-    <p class="desc">Agrupa a los clientes en rutas equilibradas por zona, calcula el tiempo estimado y el monto total a cobrar.</p>
-    <div class="map-wrap">
-      <svg viewBox="0 0 760 340" preserveAspectRatio="none">
-        <path class="route-line r1" d="M60,260 C150,180 220,220 320,140"/>
-        <path class="route-line r2" d="M380,300 C440,220 520,260 620,150"/>
-        <path class="route-line r3" d="M120,80 C220,60 300,100 420,60"/>
-        <circle class="map-pin p1" cx="60" cy="260" r="9" fill="#2D6A4F"/>
-        <circle class="map-pin p2" cx="320" cy="140" r="9" fill="#2D6A4F"/>
-        <circle class="map-pin p3" cx="380" cy="300" r="9" fill="#FF6F59"/>
-        <circle class="map-pin p4" cx="620" cy="150" r="9" fill="#FF6F59"/>
-        <circle class="map-pin p5" cx="120" cy="80" r="9" fill="#818CF8"/>
-        <circle class="map-pin p6" cx="420" cy="60" r="9" fill="#818CF8"/>
-      </svg>
-    </div>
-    <div class="summary-cards">
-      <div class="scard">🚗 3 rutas</div>
-      <div class="scard">⏱️ 38 min prom.</div>
-      <div class="scard">💰 $7,540.50 total</div>
-    </div>
-  </section>
-
-  <!-- SCENE 5 -->
-  <section class="scene" id="s5">
-    <div class="eyebrow">VISTA DEL REPARTIDOR</div>
-    <h2>Su ruta, desde el celular</h2>
-    <p class="desc">Cada repartidor ve solo su ruta, el orden de entregas y el cobro de cada cliente — y marca cuando ya entregó.</p>
-    <div class="phone">
-      <div class="phone-screen">
-        <div class="phone-header"><span>🚗 Ruta 1 (15 clientes)</span><span>⏱️ 2h 16m | 💰 $5,599.44</span></div>
-        <div class="phone-list">
-          <div class="phone-item">
-            <div class="row1"><span class="num">1</span><span>Ruth Álvarez</span></div>
-            <div class="cobro">Cobro: $378.00</div>
-            <div class="contact">📞 2223746162 | WhatsApp</div>
-            <div class="dir">📍 15 C Sur 7927 esq 81 pte, San José Mayorazgo</div>
-            <div class="btnrow">
-              <span class="btn gps">GPS</span>
-              <span class="btn link">Abrir Link</span>
-              <span class="btn ubicar">Ubicar</span>
-              <span class="btn gpsreal">GPS Real</span>
-              <span class="btn entregar">✓ Entregar</span>
-            </div>
-          </div>
-          <div class="phone-item">
-            <div class="row1"><span class="num">2</span><span>Phernando Quevedo</span></div>
-            <div class="cobro">Cobro: $255.44</div>
-            <div class="contact">📞 7771912633 | WhatsApp</div>
-            <div class="dir">📍 6C sur 2912, ladrillera de Benítez</div>
-            <div class="btnrow">
-              <span class="btn gps">GPS</span>
-              <span class="btn link">Abrir Link</span>
-              <span class="btn ubicar">Ubicar</span>
-              <span class="btn gpsreal">GPS Real</span>
-              <span class="btn entregar">✓ Entregar</span>
-            </div>
-          </div>
-          <div class="phone-item">
-            <div class="row1"><span class="num">3</span><span>María Aportela</span></div>
-            <div class="cobro">Cobro: $275.00</div>
-            <div class="contact">📞 2221022799 | WhatsApp</div>
-            <div class="dir">📍 Privada 43 A oriente 2009, col. Villa Carmel</div>
-            <div class="btnrow">
-              <span class="btn gps">GPS</span>
-              <span class="btn link">Abrir Link</span>
-              <span class="btn ubicar">Ubicar</span>
-              <span class="btn gpsreal">GPS Real</span>
-              <span class="btn entregar">✓ Entregar</span>
-            </div>
-          </div>
-        </div>
+    <div class="timeline-item">
+      <div class="timeline-dot">🎓</div>
+      <div class="timeline-content">
+        <span class="timeline-badge">Licenciatura</span>
+        <h3>Ingeniero en Ciencias de la Computación</h3>
+        <p>Especialidad en Gestión Integral de Negocios. Base sólida en sistemas de información, análisis de procesos y fundamentos de gestión empresarial.</p>
       </div>
     </div>
-  </section>
 
-  <!-- SCENE 6 -->
-  <section class="scene" id="s6">
-    <h2>Rutas claras.<br>Tiempos reales.<br>Todo desde el celular.</h2>
-    <div class="tag">Sistema de Optimización de Rutas de Entrega</div>
-    <div class="dots"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-  </section>
+    <div class="timeline-item">
+      <div class="timeline-dot">📊</div>
+      <div class="timeline-content">
+        <span class="timeline-badge">Diplomado</span>
+        <h3>Diplomado en Inteligencia de Negocios</h3>
+        <p>Formación especializada en estrategia de datos, arquitectura de BI, reporteo ejecutivo e implementación de soluciones analíticas en entornos empresariales.</p>
+      </div>
+    </div>
 
-  <div id="progressWrap"><div id="progressBar"></div></div>
-</div>
+    <div class="timeline-item">
+      <div class="timeline-dot">🏅</div>
+      <div class="timeline-content">
+        <span class="timeline-badge">Certificación Microsoft</span>
+        <h3>Power BI — Data & Analytics</h3>
+        <p>Certificación oficial Microsoft en diseño de modelos de datos, creación de medidas DAX, visualización avanzada y publicación de reportes en Power BI Service.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROYECTO DESTACADO -->
+<section id="proyecto">
+  <div class="section-label">Proyecto Destacado</div>
+  <h2 class="section-title">Sistema de Control de Entregas</h2>
+  <div class="project-card reveal">
+    <div class="project-body">
+      <span class="project-tag">// Proyecto Freelance · PYME</span>
+      <h3>Control total del ciclo de entrega</h3>
+      <p>
+        Plataforma de seguimiento y gestión de entregas diseñada para PYMES que necesitan visibilidad en tiempo real sobre su operación logística. Integra datos de pedidos, clientes, rutas y estados en un modelo analítico centralizado.
+      </p>
+      <ul class="feature-list">
+        <li>Dashboard ejecutivo con estado de entregas en tiempo real</li>
+        <li>Alertas automáticas por incumplimiento de fecha compromiso</li>
+        <li>Análisis de rendimiento por ruta, cliente y período</li>
+        <li>Modelo SQL Server optimizado para consultas de alto volumen</li>
+        <li>Reportes Power BI para toma de decisiones operativa y estratégica</li>
+        <li>Integración con sistemas existentes vía ETL en Power Query</li>
+      </ul>
+      <a href="#demo-video" class="btn btn-primary">Ver demo interactivo ↓</a>
+    </div>
+    <div class="project-visual">
+      <div class="kpi-card">
+        <div class="kpi-value">98.4%</div>
+        <div class="kpi-label">Tasa de entrega puntual</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">−23%</div>
+        <div class="kpi-label">Reducción de incidencias</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">+360°</div>
+        <div class="kpi-label">Visibilidad operativa</div>
+      </div>
+      <div class="status-row">
+        <span class="dot-green"></span>
+        <span class="status-text">sistema_activo · sincronizado</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO INTERACTIVO -->
+  <div id="demo-video" style="margin-top: 4rem;">
+    <div class="section-label" style="margin-bottom: 1rem;">Demo en vivo</div>
+    <p style="color: var(--text-dark); font-size: 0.95rem; margin-bottom: 1.8rem; max-width: 700px;">
+      Así funciona el sistema — una presentación animada que recorre el flujo completo, desde los pedidos hasta la ruta en el celular del repartidor.
+    </p>
+    <div style="
+      position: relative;
+      width: 100%;
+      max-width: 1000px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(0,196,204,0.2);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    ">
+      <!-- aspect ratio wrapper 16:9 -->
+      <div style="position: relative; padding-bottom: 56.25%; height: 0;">
+        <iframe
+          src="explicador_app_rutas_F.html"
+          style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;"
+          loading="lazy"
+          title="Demo — Sistema de Control de Entregas"
+        ></iframe>
+      </div>
+    </div>
+    <p style="color: var(--muted); font-size: 0.78rem; margin-top: 0.8rem; font-family: 'JetBrains Mono', monospace;">
+      // presentación automática · se reinicia cada 90 s
+    </p>
+  </div>
+</section>
+
+<!-- SERVICIOS -->
+<section id="servicios">
+  <div class="section-label">Lo que ofrezco</div>
+  <h2 class="section-title">Servicios freelance para PYMES</h2>
+  <div class="services-grid reveal">
+
+    <div class="service-card">
+      <span class="service-icon">📈</span>
+      <h3>Dashboards & Reporteo Ejecutivo</h3>
+      <p>Diseño dashboards en Power BI con KPIs clave, semáforos de desempeño y narrativa automática para que los directivos tomen decisiones con información clara y actualizada.</p>
+    </div>
+
+    <div class="service-card">
+      <span class="service-icon">🗄️</span>
+      <h3>Modelos de Datos & SQL</h3>
+      <p>Estructuro y optimizo bases de datos en SQL Server, diseño modelos relacionales y escribo queries complejos para análisis de ventas, P&L, inventarios y más.</p>
+    </div>
+
+    <div class="service-card">
+      <span class="service-icon">🔄</span>
+      <h3>Automatización de Reportes</h3>
+      <p>Elimino los reportes manuales en Excel. Implemento flujos ETL con Power Query que consolidan datos automáticamente, reduciendo horas de trabajo repetitivo cada mes.</p>
+    </div>
+
+    <div class="service-card">
+      <span class="service-icon">💼</span>
+      <h3>Análisis P&L y Ventas</h3>
+      <p>Modelos DAX avanzados para análisis de rentabilidad, comparativas de períodos, análisis de devoluciones y seguimiento de iniciativas estratégicas por categoría.</p>
+    </div>
+
+    <div class="service-card">
+      <span class="service-icon">🧩</span>
+      <h3>Soluciones a Medida para PYMES</h3>
+      <p>Adapto herramientas de inteligencia de negocios al contexto y presupuesto de tu empresa. Sin sobrecostos de consultoría grande — soluciones prácticas con impacto real.</p>
+    </div>
+
+    <div class="service-card">
+      <span class="service-icon">🎯</span>
+      <h3>Consultoría Estratégica de Datos</h3>
+      <p>Te ayudo a identificar qué datos ya tienes, qué te falta y cómo construir una cultura analítica que soporte el crecimiento de tu negocio paso a paso.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto">
+  <div class="section-label">Contacto</div>
+  <div class="contact-inner reveal">
+    <h2 class="section-title">¿Hablamos de tu proyecto?</h2>
+    <p>
+      Si estás buscando transformar los datos de tu empresa en ventaja competitiva, o necesitas un partner técnico que entienda tanto la tecnología como el negocio, me interesa escucharte.
+    </p>
+    <p>
+      <a href="mailto:iccrubenme@hotmail.com" class="contact-email">iccrubenme@hotmail.com</a>
+    </p>
+    <br><br>
+    <a href="https://wa.me/522224918377?text=Quiero%20solicitar%20una%20demostraci%C3%B3n%20del%20proyecto" target="_blank" class="btn btn-primary">
+      <span style="margin-right:0.5rem;">💬</span>Escribir un mensaje
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2026 ICC Rubén Muñoz Encinas</span>
+  <span>Ingeniero en Ciencias de la Computación · Puebla, México</span>
+</footer>
 
 <script>
-  // Duración de cada escena en segundos (suma = 90s)
-  const durations = [8, 12, 12, 18, 16, 10];
-  const scenes = document.querySelectorAll('.scene');
-  const totalDuration = durations.reduce((a,b)=>a+b,0) * 1000;
-  let startTime = null;
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => io.observe(el));
 
-  function showScene(idx){
-    scenes.forEach((s,i)=> s.classList.toggle('active', i===idx));
-  }
-
-  function getSceneAtTime(elapsedMs){
-    let acc = 0;
-    for(let i=0;i<durations.length;i++){
-      acc += durations[i]*1000;
-      if(elapsedMs < acc) return i;
-    }
-    return durations.length - 1;
-  }
-
-  let lastSceneIdx = 0;
-
-  function tick(now){
-    if(startTime === null) startTime = now;
-    let elapsed = now - startTime;
-
-    if(elapsed >= totalDuration){
-      // restart loop
-      startTime = now;
-      elapsed = 0;
-      lastSceneIdx = -1; // force re-trigger of scene 0 animations
-    }
-
-    const idx = getSceneAtTime(elapsed);
-    if(idx !== lastSceneIdx){
-      // re-trigger CSS animations by removing/adding active class
-      scenes.forEach((s,i)=>{
-        if(i===idx){
-          s.classList.remove('active');
-          // force reflow to restart animations
-          void s.offsetWidth;
-          s.classList.add('active');
-        } else {
-          s.classList.remove('active');
-        }
-      });
-      lastSceneIdx = idx;
-    }
-
-    document.getElementById('progressBar').style.width = (elapsed/totalDuration*100) + '%';
-    requestAnimationFrame(tick);
-  }
-
-  requestAnimationFrame(tick);
+  // Stagger children
+  document.querySelectorAll('.timeline-item, .service-card, .kpi-card').forEach((el, i) => {
+    el.style.transitionDelay = `${i * 0.08}s`;
+    el.classList.add('reveal');
+    io.observe(el);
+  });
 </script>
 </body>
 </html>
